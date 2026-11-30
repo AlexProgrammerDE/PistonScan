@@ -182,10 +182,9 @@ pub async fn fetch(ip: std::net::Ipv4Addr) -> Option<crate::snapshot::AirPlayInf
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_DEPTH, MIN_RFC3339_UNIX_SECONDS, display, parse_response, should_query};
+    use super::{MAX_DEPTH, display, parse_response, should_query};
     use crate::snapshot::ServiceInfo;
     use plist::{Dictionary, Value};
-    use std::time::{Duration, UNIX_EPOCH};
 
     #[test]
     fn reads_airplay_dictionary() {
@@ -294,21 +293,11 @@ mod tests {
 
     #[test]
     fn rejects_fractional_date_before_rfc3339_lower_bound() {
-        let timestamp = UNIX_EPOCH
-            .checked_sub(Duration::from_secs(MIN_RFC3339_UNIX_SECONDS))
-            .and_then(|value| value.checked_sub(Duration::from_millis(1)))
-            .expect("The RFC 3339 lower-bound fixture fits in SystemTime");
-        let value = Value::Dictionary(Dictionary::from_iter([(
-            "date",
-            Value::Date(timestamp.into()),
-        )]));
-        let mut sample = Vec::new();
-        value
-            .to_writer_binary(&mut sample)
-            .expect("Serialize the out-of-range date fixture");
-
+        let sample = include_bytes!(
+            "../fuzz/corpus/airplay_plist/date-before-rfc3339-lower-bound.bplist"
+        );
         assert!(
-            parse_response(&sample).is_empty(),
+            parse_response(sample).is_empty(),
             "Reject a fractional date before the RFC 3339 lower bound"
         );
     }
