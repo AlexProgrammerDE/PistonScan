@@ -293,9 +293,8 @@ mod tests {
 
     #[test]
     fn rejects_fractional_date_before_rfc3339_lower_bound() {
-        let sample = include_bytes!(
-            "../fuzz/corpus/airplay_plist/date-before-rfc3339-lower-bound.bplist"
-        );
+        let sample =
+            include_bytes!("../fuzz/corpus/airplay_plist/date-before-rfc3339-lower-bound.bplist");
         assert!(
             parse_response(sample).is_empty(),
             "Reject a fractional date before the RFC 3339 lower bound"
