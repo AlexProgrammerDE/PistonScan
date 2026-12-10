@@ -21,8 +21,10 @@
         "cargo"
       ],
       "matchPackageNames": [
-        "gpui",
-        "gpui-component"
+        "gpui-pre",
+        "gpui-pre-platform",
+        "gpui-component",
+        "gpui-kit-assets"
       ],
       "groupName": "GPUI",
       "automerge": false

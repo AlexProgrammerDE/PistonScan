@@ -195,7 +195,7 @@ impl Desktop {
             )
             .when(self.busy(), |bar| {
                 bar.child(
-                    gpui_component::progress::Progress::new()
+                    gpui_component::progress::Progress::new("scan-progress")
                         .value(f32::from(u16::try_from(percent).unwrap_or_default()))
                         .h(px(3.)),
                 )

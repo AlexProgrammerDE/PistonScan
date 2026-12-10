@@ -146,7 +146,7 @@ impl Desktop {
                             .tooltip("Close settings (Esc)")
                             .on_click(cx.listener(|view, _, window, cx| {
                                 view.panel = None;
-                                window.focus(&view.focus);
+                                window.focus(&view.focus, cx);
                                 cx.notify();
                             })),
                     ),
