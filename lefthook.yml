@@ -8,20 +8,16 @@ pre-commit:
       files: git diff --cached --name-only --diff-filter=ACMR
       glob: "{*.rs,Cargo.toml,rust-toolchain.toml,rustfmt.toml,.rustfmt.toml}"
       run: cargo fmt --all --check
-    rustfmt-xattr:
-      files: git diff --cached --name-only --diff-filter=ACMR
-      glob: "{vendor/xattr/**,rust-toolchain.toml,rustfmt.toml,.rustfmt.toml}"
-      run: cargo fmt --manifest-path vendor/xattr/Cargo.toml --check
 pre-push:
   commands:
     clippy:
-      glob: "{*.rs,Cargo.toml,Cargo.lock,rust-toolchain.toml,clippy.toml,.clippy.toml,.cargo/**,vendor/xattr/**}"
+      glob: "{*.rs,Cargo.toml,Cargo.lock,rust-toolchain.toml,clippy.toml,.clippy.toml,.cargo/**}"
       run: cargo clippy --locked --all-targets -- -D warnings
     check-core:
-      glob: "{*.rs,Cargo.toml,Cargo.lock,rust-toolchain.toml,.cargo/**,vendor/xattr/**}"
+      glob: "{*.rs,Cargo.toml,Cargo.lock,rust-toolchain.toml,.cargo/**}"
       run: cargo check --locked --no-default-features
     cargo-deny:
-      glob: "{Cargo.toml,Cargo.lock,deny.toml,vendor/xattr/Cargo.toml}"
+      glob: "{Cargo.toml,Cargo.lock,deny.toml}"
       run: cargo deny --locked check
     actionlint:
       glob: "{.github/workflows/**,.github/actions/**,.github/actionlint.yaml,.github/actionlint.yml}"

@@ -140,7 +140,7 @@ impl Desktop {
                             )
                             .flex_1()
                             .min_h_0()
-                            .track_scroll(self.scroll.clone()),
+                            .track_scroll(&self.scroll),
                         )
                     }),
             )
@@ -380,7 +380,7 @@ impl Desktop {
                 row.bg(theme.list_active)
             })
             .on_click(cx.listener(move |view, _, window, cx| {
-                window.focus(&view.focus);
+                window.focus(&view.focus, cx);
                 view.selected = Some(ip.clone());
                 view.panel = None;
                 view.inspector = true;

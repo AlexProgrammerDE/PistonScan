@@ -26,7 +26,6 @@ lefthook install
 lefthook validate
 cargo run --locked
 cargo fmt --all --check
-cargo fmt --manifest-path vendor/xattr/Cargo.toml --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 cargo check --locked --no-default-features

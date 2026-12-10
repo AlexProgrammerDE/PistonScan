@@ -27,8 +27,6 @@ jobs:
         run: rustup show
       - name: Format
         run: cargo fmt --all --check
-      - name: Format vendored xattr
-        run: cargo fmt --manifest-path vendor/xattr/Cargo.toml --check
       - name: Validate workflows
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
   build:

@@ -192,7 +192,7 @@ fn header(host: &HostResult, cx: &Context<Desktop>) -> Div {
                 .tooltip("Close inspector (Esc)")
                 .on_click(cx.listener(|view, _, window, cx| {
                     view.inspector = false;
-                    window.focus(&view.focus);
+                    window.focus(&view.focus, cx);
                     cx.notify();
                 })),
         )

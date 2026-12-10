@@ -9,7 +9,7 @@ use desktop::{
     state::{self, Filter, Sort},
 };
 use gpui::{
-    AppContext, Application, Bounds, Context, Entity, FocusHandle, KeyBinding, TitlebarOptions,
+    AppContext, Bounds, Context, Entity, FocusHandle, KeyBinding, TitlebarOptions,
     UniformListScrollHandle, Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
 };
 use gpui_component::{
@@ -309,12 +309,12 @@ impl Render for Desktop {
             }))
             .on_action(cx.listener(|view, _: &Dismiss, window, cx| {
                 if view.panel.take().is_some() {
-                    window.focus(&view.focus);
+                    window.focus(&view.focus, cx);
                 } else if view.inspector {
                     view.inspector = false;
-                    window.focus(&view.focus);
+                    window.focus(&view.focus, cx);
                 } else if view.search.read(cx).value().is_empty() {
-                    window.focus(&view.focus);
+                    window.focus(&view.focus, cx);
                 } else {
                     view.search
                         .update(cx, |input, cx| input.set_value("", window, cx));
@@ -356,20 +356,25 @@ fn main() {
             return;
         }
     };
-    Application::new()
-        .with_assets(gpui_component_assets::Assets)
+    gpui_platform::application()
+        .with_assets(gpui_kit_assets::Assets)
         .run(move |cx| {
             gpui_component::init(cx);
-            let modifier = if cfg!(target_os = "macos") {
-                "cmd"
-            } else {
-                "ctrl"
-            };
+            // KeyBinding::new needs a static string, so pick the platform modifier at compile time.
+            macro_rules! primary {
+                ($key:literal) => {
+                    if cfg!(target_os = "macos") {
+                        concat!("cmd-", $key)
+                    } else {
+                        concat!("ctrl-", $key)
+                    }
+                };
+            }
             cx.bind_keys([
-                KeyBinding::new(&format!("{modifier}-f"), FindDevices, Some("PistonScan")),
-                KeyBinding::new(&format!("{modifier}-r"), ToggleScan, Some("PistonScan")),
-                KeyBinding::new(&format!("{modifier}-enter"), ToggleScan, Some("PistonScan")),
-                KeyBinding::new(&format!("{modifier}-e"), ExportScan, Some("PistonScan")),
+                KeyBinding::new(primary!("f"), FindDevices, Some("PistonScan")),
+                KeyBinding::new(primary!("r"), ToggleScan, Some("PistonScan")),
+                KeyBinding::new(primary!("enter"), ToggleScan, Some("PistonScan")),
+                KeyBinding::new(primary!("e"), ExportScan, Some("PistonScan")),
                 KeyBinding::new("up", PreviousDevice, Some("PistonScan && !Input")),
                 KeyBinding::new("down", NextDevice, Some("PistonScan && !Input")),
                 KeyBinding::new("enter", OpenDevice, Some("PistonScan && !Input")),
@@ -380,7 +385,7 @@ fn main() {
             if cfg!(target_os = "macos") {
                 install_menu(cx);
             }
-            cx.on_window_closed(|cx| {
+            cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();
                 }
@@ -409,14 +414,18 @@ fn main() {
                 }),
                 ..WindowOptions::default()
             };
-            if let Err(error) = cx.open_window(options, move |window, cx| {
+            let window = cx.open_window(options, move |window, cx| {
                 let desktop = create_desktop(runtime, prefs, window, cx);
                 open_startup_snapshot(&desktop, window, cx);
                 cx.new(|cx| Root::new(desktop, window, cx))
-            }) {
-                eprintln!("Cannot open the PistonScan window: {error}");
-                cx.quit();
-            }
+            });
+            cx.spawn(async move |cx| {
+                if let Err(error) = window.await {
+                    eprintln!("Cannot open the PistonScan window: {error}");
+                    cx.update(|cx| cx.quit());
+                }
+            })
+            .detach();
             cx.activate(true);
         });
 }
@@ -486,7 +495,7 @@ fn create_desktop(
         })
         .detach();
         let focus = cx.focus_handle();
-        window.focus(&focus);
+        window.focus(&focus, cx);
         Desktop {
             runtime,
             target,
@@ -596,19 +605,13 @@ fn install_menu(cx: &mut gpui::App) {
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
     cx.set_menus(vec![
-        Menu {
-            name: "PistonScan".into(),
-            items: vec![MenuItem::action("Quit PistonScan", Quit)],
-        },
-        Menu {
-            name: "Scan".into(),
-            items: vec![
-                MenuItem::action("Start or stop scan", ToggleScan),
-                MenuItem::action("Find devices", FindDevices),
-                MenuItem::separator(),
-                MenuItem::action("Import JSON", ImportScan),
-                MenuItem::action("Export JSON", ExportScan),
-            ],
-        },
+        Menu::new("PistonScan").items([MenuItem::action("Quit PistonScan", Quit)]),
+        Menu::new("Scan").items([
+            MenuItem::action("Start or stop scan", ToggleScan),
+            MenuItem::action("Find devices", FindDevices),
+            MenuItem::separator(),
+            MenuItem::action("Import JSON", ImportScan),
+            MenuItem::action("Export JSON", ExportScan),
+        ]),
     ]);
 }
