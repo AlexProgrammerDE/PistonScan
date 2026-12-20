@@ -8,7 +8,20 @@ pre-commit:
       files: git diff --cached --name-only --diff-filter=ACMR
       glob: "{*.rs,Cargo.toml,rust-toolchain.toml,rustfmt.toml,.rustfmt.toml}"
       run: cargo fmt --all --check
+    secrets:
+      run: |
+        command -v gitleaks >/dev/null 2>&1 || { echo 'Install Gitleaks 8.19 or later to scan staged changes.' >&2; exit 1; }
+        gitleaks git --staged --redact --no-banner
+
 pre-push:
+  commands:
+    verify-push:
+      use_stdin: true
+      run: sh .lefthook/push.sh
+
+push-checks:
+  # The pre-push wrapper overrides this default with the actual updated paths.
+  files: git ls-files
   commands:
     clippy:
       glob: "{*.rs,Cargo.toml,Cargo.lock,rust-toolchain.toml,clippy.toml,.clippy.toml,.cargo/**}"
@@ -27,6 +40,9 @@ pre-push:
         else
           printf '%s\n' 'actionlint is unavailable locally. CI will validate the workflows.'
         fi
+    rust-tests:
+      glob: ["*.rs", "Cargo.lock", "Cargo.toml", "rust-toolchain*", ".cargo/**", "**/Cargo.lock", "**/Cargo.toml"]
+      run: cargo test --locked --workspace
 
 commit-msg:
   commands:
