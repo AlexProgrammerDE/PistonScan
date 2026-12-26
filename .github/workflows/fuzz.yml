@@ -73,7 +73,7 @@ jobs:
           persist-credentials: false
       - name: Install nightly toolchain
         run: rustup toolchain install nightly-2026-11-01 --profile minimal
-      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: cargo-fuzz@0.13.2
       - name: Restore corpus
