@@ -6,6 +6,7 @@ unmaintained = "workspace"
 unsound = "all"
 yanked = "deny"
 ignore = [
+    { id = "RUSTSEC-2026-0724", expiry = "2027-01-26", allow = ["accesskit_unix", "ashpd", "atspi-common", "atspi-proxies"], reason = "GPUI on Linux still requires zbus 5.19.0. A local D-Bus message can interrupt desktop integration." },
     { id = "RUSTSEC-2026-0543", reason = "All Chrono versions are unmaintained. Replacing Chrono requires changes to PistonScan and gpui-component." },
 ]
 
@@ -36,6 +37,11 @@ ignore = true
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
+# Limit the temporary RUSTSEC-2026-0724 exception to 5.19.0. Keep the fixed 6.x line.
+deny = [
+    { crate = "zbus:<5.19.0" },
+    { crate = "zbus:>5.19.0, <6.9.0" },
+]
 
 [sources]
 unknown-registry = "deny"

@@ -19,7 +19,7 @@ PistonScan uses Rust and GPUI. Keep scan logic in the library so tests can run w
 ## Build and verify
 
 Install the [platform prerequisites](README.md#platform-requirements) and Lefthook. The minimum macOS version is 10.15.7 on Intel and 11 on Apple silicon.
-Install cargo-deny 0.20.2 to run the dependency check locally and in the pre-push hook.
+Install cargo-deny 0.22.3 to run the dependency check locally and in the pre-push hook.
 
 ```sh
 lefthook install
@@ -33,6 +33,12 @@ cargo deny --locked check
 cargo build --locked --release
 actionlint
 ```
+
+On Linux, GPUI still needs zbus 5.19.0. A local D-Bus message can interrupt
+desktop integration. The [RUSTSEC-2026-0724](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0724.md)
+exception covers only this version and its listed callers through January 26,
+2027. Other versions must be at least 6.9.0. When GPUI supports a fixed release,
+update the lockfile and remove the exception and both zbus bans from `deny.toml`.
 
 If you lack GPUI system libraries, run `cargo test --locked --no-default-features --lib` and report what the linker could not find. Keep Git hooks enabled.
 
