@@ -34,11 +34,9 @@ cargo build --locked --release
 actionlint
 ```
 
-On Linux, GPUI still needs zbus 5.19.0. A local D-Bus message can interrupt
-desktop integration. The [RUSTSEC-2026-0724](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0724.md)
-exception covers only this version and its listed callers through January 26,
-2027. Other versions must be at least 6.9.0. When GPUI supports a fixed release,
-update the lockfile and remove the exception and both zbus bans from `deny.toml`.
+On Linux, desktop dependencies use both zbus release lines. `deny.toml` requires
+at least 5.19.2 on 5.x and 6.10.0 on 6.x, covering
+[RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html).
 
 If you lack GPUI system libraries, run `cargo test --locked --no-default-features --lib` and report what the linker could not find. Keep Git hooks enabled.
 
